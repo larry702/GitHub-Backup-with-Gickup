@@ -1,0 +1,42 @@
+# =============================================================================
+# GICKUP — DOCKER COMPOSE SERVICE EXCERPT
+# =============================================================================
+# Revision: R02
+# Revision date: 17 December 2026
+#
+# Purpose:
+#   Integrate Gickup into the existing central Docker Compose configuration.
+#
+# Scheduling:
+#   DSM Task Scheduler initiates execution through the backup wrapper.
+#   Gickup is not intended to run as a permanent container.
+#
+# Dependencies:
+#   Existing omada-observability Docker network.
+#   Existing configuration, secrets and repository directories.
+#
+# Security:
+#   Configuration and credentials are mounted read-only.
+#   No container ports are published.
+#
+# IMPORTANT:
+#   This is a service excerpt, not a standalone Compose file.
+#   Insert beneath the existing services section.
+# =============================================================================
+
+  # START — GICKUP
+  gickup:
+    image: buddyspencer/gickup:sha-df88153@sha256:1126b58aa54f1815f95770e7f92da857377623cfb89593401cb15193014651cc
+    container_name: gickup
+    restart: "no"
+    environment:
+      # Example timezone — adjust for your installation.
+      TZ: UTC
+    volumes:
+      - /volume1/docker/monitoring/gickup/config/conf.yml:/gickup/conf.yml:ro
+      - /volume1/docker/monitoring/gickup/secrets:/secrets:ro
+      - /volume1/docker/monitoring/gickup/repositories:/repositories:rw
+    command: ["/gickup/conf.yml"]
+    networks:
+      - omada-observability
+  # STOP — GICKUP
