@@ -1,0 +1,49 @@
+# =============================================================================
+# GICKUP — REPOSITORY BACKUP CONFIGURATION
+# =============================================================================
+# Revision: R02
+# Revision date: 17 December 2026
+#
+# Purpose:
+#   Maintain local Git mirrors of owned GitHub repositories.
+#
+# Scheduling:
+#   DSM Task Scheduler controls daily execution at 01:00.
+#
+# Security:
+#   GitHub credentials are supplied through a separate read-only file.
+#   Never include actual credentials in this configuration.
+# =============================================================================
+
+source:
+  github:
+    - token_file: /secrets/github_token.txt
+      ssh: false
+      wiki: false
+      issues: false
+      starred: false
+      contributed: false
+      gists: false
+      filter:
+        excludearchived: false
+        excludeforks: false
+
+destination:
+  local:
+    - path: /repositories
+      structured: true
+      zip: false
+      bare: true
+      mirror: true
+      lfs: true
+
+# Internal scheduling disabled.
+# DSM Task Scheduler is the single scheduling authority.
+# cron: "0 1 * * *"
+
+# Native metrics endpoint retained.
+# No continuous Prometheus scrape configured.
+metrics:
+  prometheus:
+    endpoint: /metrics
+    listen_addr: ":6178"
