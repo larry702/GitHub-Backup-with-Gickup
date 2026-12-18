@@ -76,6 +76,12 @@ The existing Uptime Kuma status page includes a BACKUP & RECOVERY display sectio
 
 A successful heartbeat is evidence of the reported execution outcome, not independent proof of repository recoverability or secondary replication.
 
+### Uptime Kuma Status Page
+
+![Uptime Kuma infrastructure monitoring](images/uptime_kuma_status_page.png)
+
+*Figure 1 — Operational status following successful unattended backup execution on 18 December 2026. Gickup monitoring history includes initial commissioning and controlled failure testing. The displayed availability percentage is not the repository backup success rate.*
+
 ## Backup and Recovery
 
 Gickup maintains local repository mirrors. The existing central Docker backup copies the Gickup configuration and repository directories into dated backup runs, retaining up to 45 runs. Separate Gickup secrets and execution logs are excluded from this payload.
