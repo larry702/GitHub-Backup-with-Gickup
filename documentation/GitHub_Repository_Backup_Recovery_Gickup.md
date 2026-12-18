@@ -1,8 +1,8 @@
 # GitHub Repository Backup & Recovery — Gickup
 
-**Revision:** R03 | **Revision date:** 17 December 2026  
+**Revision:** R04 | **Revision date:** 18 December 2026  
 **Classification:** PRIVATE — Engineering working record  
-**Status:** Stage A implemented and controlled commissioning completed; unattended verification pending  
+**Status:** Stage A operational commissioning closed with accepted limitations; Stage B documentation and publication pending  
 **Gickup version:** Image pinned; OCI label 0.10.48; binary version output inconclusive
 
 ## 01 — Purpose and scope
@@ -33,7 +33,7 @@ flowchart TD
   L -->|Existing webhook| H
 ```
 
-DS1813+ remains a secondary destination, not a Docker host; available approximately 22:00–04:00. Home Assistant remains on a separate NUC. Prometheus remains unchanged. Stage A provides operational protection; Stage B covers standalone public examples and manuals, deferred until operational acceptance.
+DS1813+ remains a secondary destination, not a Docker host; available approximately 22:00–04:00. Home Assistant remains on a separate NUC. Prometheus remains unchanged. Stage A provides operational protection; Stage B covers standalone public examples and manuals, now the next stage following operational acceptance.
 
 ## 03 — Engineering baseline and evidence
 
@@ -78,7 +78,7 @@ sequenceDiagram
   Note over N: Powers down approximately 04:00
 ```
 
-Observed backup duration: 17 seconds between first and final log entries. Historical file timestamps suggest approximately 16–22 seconds. Latest margin before sync: 9 minutes 41 seconds. Retention deletion and backup completion were logged on 16 December. Historical timestamps alone do not prove successful backups. R20 manual production run on 17 December completed in 16 seconds (06:20:40–06:20:56). First unattended sequence with Gickup at 01:00 remains pending. The existing sequence diagram above records the 16 December baseline, not a new overnight test.
+Observed backup duration: 17 seconds between first and final log entries. Historical file timestamps suggest approximately 16–22 seconds. Latest margin before sync: 9 minutes 41 seconds. Retention deletion and backup completion were logged on 16 December. Historical timestamps alone do not prove successful backups. R20 manual production run on 17 December completed in 16 seconds (06:20:40–06:20:56). First unattended sequence with Gickup at 01:00 passed on 18 December; see 04.08. The existing sequence diagram above records the 16 December baseline, not a new overnight test.
 
 ## 04 — Design decision register
 
@@ -116,13 +116,13 @@ The original DD-01–DD-14 above are retained as the R01 historical register. Al
 | DD-23 | DD-10 | Reuse Prometheus, Kuma and HA; no external monitoring service or dedicated dashboard | Approved policy; semantics not tested |
 | DD-24 | DD-11 | Avoid scope creep; defer unrelated issues; approval for justified departures; stop at acceptance | Approved |
 
-### 04.02 — R03 implemented baseline and decision dispositions
+### 04.02 — R04 implemented baseline and decision dispositions
 
 | Decision | Current disposition |
 |---|---|
 | DD-01–02 | Existing location and central Compose implemented. |
 | DD-03–04 | R20 dedicated unfiltered copy, marked changes; R06 restore markers not added at user request. |
-| DD-05 | 45 backup runs retained; schedule unchanged; unattended timing pending. |
+| DD-05 | 45 backup runs retained; schedule unchanged; unattended timing verified 18 December. |
 | DD-06–07 | R06 REVIEW only for Gickup; OVERLAY excludes Gickup; no destructive recovery or automatic push. |
 | DD-08 | Native metrics endpoint retained in configuration but no continuous scrape: ephemeral container. No Prometheus or catalogue changes. |
 | DD-09 | Wrapper-based local Kuma heartbeat accepted; Healthchecks.io deferred. |
@@ -134,22 +134,22 @@ The original DD-01–DD-14 above are retained as the R01 historical register. Al
 | DD-18–19 | Four owned repositories discovered and mirrored; deletion preservation, new repository discovery and full LFS/tag coverage not independently tested. |
 | DD-20 | DSM sole scheduler, daily 01:00; central backup 02:00; sync 02:10. |
 | DD-21 | Config and complete repository directories copied; secrets and logs excluded. |
-| DD-22 | Primary SafeDirectory individual file recovery passed; secondary pending. |
+| DD-22 | Primary SafeDirectory individual file recovery passed; secondary payload presence verified; secondary integrity and recovery not tested by agreed stopping decision. |
 | DD-23 | Kuma reused; Prometheus and HA unchanged; no external service. |
 | DD-24 | Stop after agreed unattended checks; unrelated issues deferred. |
 
 ### 04.03 — Commissioning register (original CT identifiers retained)
 
-| Test | R03 result | Evidence / remaining limitation |
+| Test | R04 result | Evidence / remaining limitation |
 |---|---|---|
 | CT-01 | PARTIAL | Exact image digest and OCI label verified; binary version inconclusive; runtime configuration exercised. |
 | CT-02 | PARTIAL | Four repositories including private discovered; new repository and deletion preservation not tested. |
 | CT-03 | PARTIAL | Initial clone, subsequent update, bare/mirror flags, Git integrity and file extraction passed; complete remote refs and LFS not independently compared. |
 | CT-04 | PARTIAL | Separate read-only secret mount; secrets/logs absent from backup; comprehensive Git remote credential scan and effective unauthorized ACL test not established. |
-| CT-05 | PARTIAL | Success, invalid credential, unwritable destination, simulated wrapper failure and heartbeat delivery failure tested; missed heartbeat and unattended execution pending/not tested. |
+| CT-05 | PARTIAL | Success, invalid credential, unwritable destination, simulated wrapper failure and heartbeat delivery failure tested; unattended execution passed; missed heartbeat not tested. |
 | CT-06 | PASS (tested scenarios) | Shared lock, active/unknown state, idle exact copy, failure marker and exit status tested; production normal run 16 seconds; full production failure path not tested. |
-| CT-07 | PENDING | First unattended secondary payload verification. |
-| CT-08 | PARTIAL | Primary SafeDirectory and individual file extraction passed; secondary recovery pending. |
+| CT-07 | PASS (presence and timing) | Unattended sync successful; configuration and four mirror directories present on DS1813+; byte equality and Git integrity not tested. |
+| CT-08 | PARTIAL | Primary SafeDirectory and individual file extraction passed; secondary recovery not tested; accepted limitation. |
 
 ### 04.04 — Deployment evidence (17 December 2026)
 
@@ -158,7 +158,7 @@ The original DD-01–DD-14 above are retained as the R01 historical register. Al
 - Configuration R02: structured bare Git mirrors, LFS enabled, ZIP disabled; archived and fork exclusions false; wiki, issues, starred, contributed and gists disabled. Internal cron commented out. Metrics endpoint retained but not scraped.
 - Compose R02: no restart policy beyond `restart: "no"`, no published ports; config and secrets read-only, repositories writable, existing bridge network. Compose validation passed. On-demand invocation: `docker compose run --rm --no-deps -T gickup`. Installed Compose rejected `--pull never`; removed. Starting the entire Compose project can inadvertently launch the one-shot service; no profile change approved.
 - Dry run 04:33:28–30: four repositories discovered. Initial backup 04:35:21–26: four mirrors, approximately 2.5 MiB. Git 2.45.4 inside existing image; `git fsck --full` passed for all four. Bare and mirror flags true; main branch each; no tags observed; 48 total commits at initial inspection. LFS fetch reported, not independently validated.
-- DSM task `GitHub Repository Backup - Gickup`: root, daily 01:00 Europe/London, enabled; command `/bin/bash /volume1/docker/scripts/gickup_repository_backup.sh`. No duplicate scheduler. First unattended run due 18 December.
+- DSM task `GitHub Repository Backup - Gickup`: root, daily 01:00 Europe/London, enabled; command `/bin/bash /volume1/docker/scripts/gickup_repository_backup.sh`. No duplicate scheduler. First unattended run passed 18 December; see 04.08.
 - Wrapper R04–R06: pipefail, ANSI stripping, 45 execution logs, shared nonblocking flock, self-identifying revision/date. Controlled retention 50 to 45, unrelated file preserved, simulated exit 42 preserved, busy lock prevented Docker invocation. R06 accepted before heartbeat integration.
 
 ### 04.05 — Central backup and recovery evidence
@@ -166,7 +166,7 @@ The original DD-01–DD-14 above are retained as the R01 historical register. Al
 - R20 installed at `/volume1/docker/scripts/docker_config_backup.sh`. Dedicated `rsync -a` copies config and repositories without generic exclusions. Shared lock `/tmp/gickup_repository_backup.lock` coordinates wrapper and backup. Active or unknown container state skips Gickup and marks run incomplete while preserving unrelated work where safe. Direct manual Compose invocation bypasses wrapper lock; use scheduled wrapper.
 - Production R20 run 06:20:40–06:20:56: 16 seconds, no warnings, all existing services copied, Kuma stopped/restarted, 56 Grafana exports, one old run/log removed. Source versus backup config/repositories exact; four mirrors, secrets/logs absent. Existing 18 running containers preserved after expected restarts. Isolated actual-code tests: busy lock, active container, unknown state, idle copy including .log files, failure marker/exit 1 passed. Full production failure path not tested.
 - R06 installed at `/volume1/docker/scripts/docker_config_restore_review_overlay.sh`. Menu 12 REVIEW only, full OVERLAY excludes Gickup. Production REVIEW 09:10–09:13 from 06:20:40 backup; exact config/repositories, four mirrors, secrets/logs absent. Production repository metadata unchanged.
-- Offline file extraction from restored Uptime Kuma mirror using existing image with network disabled and read-only repository mount: `git fsck --full`, `git show main:README.md`, matching Git blob hash, nonempty approximately 12.4 KiB README readable by normal DSM user. No remote writes. OVERLAY menu 12 rejected without changes; full OVERLAY not executed. Primary recovery accepted; secondary recovery pending.
+- Offline file extraction from restored Uptime Kuma mirror using existing image with network disabled and read-only repository mount: `git fsck --full`, `git show main:README.md`, matching Git blob hash, nonempty approximately 12.4 KiB README readable by normal DSM user. No remote writes. OVERLAY menu 12 rejected without changes; full OVERLAY not executed. Primary recovery accepted; secondary recovery not tested by agreed stopping decision.
 
 ### 04.06 — Monitoring evidence and R07 acceptance
 
@@ -178,7 +178,57 @@ The original DD-01–DD-14 above are retained as the R01 historical register. Al
 
 ### 04.07 — Engineering lessons retained
 
-Reuse existing infrastructure; separate commissioning from publication; least privilege and separate secrets; pin immutable image references; distinguish label from binary version; validate Compose and actual CLI compatibility; use dry runs and isolated temporary configurations; use Git inside the existing image; distinguish integrity from recovery and remote completeness; preserve one scheduling authority; match monitoring to ephemeral lifecycle; preserve historical configuration rationale; verify script revision before testing; self-identifying logs; pipefail and bounded retention; preserve original failure status; use actual protective code with real locks and safe mocks; account for noexec temporary filesystems; distinguish interactive interruption from defects; test actual application failure before designing heartbeat; verify standalone monitor before optional grouping; retain active scripts separately from rollback versions. No additional investigation required solely to eliminate accepted limitations.
+- Reuse existing infrastructure.
+- Separate commissioning from publication.
+- Least privilege and separate secrets.
+- Pin immutable image references.
+- Distinguish label from binary version.
+- Validate Compose and actual CLI compatibility.
+- Use dry runs and isolated temporary configurations.
+- Use Git inside the existing image.
+- Distinguish integrity from recovery and remote completeness.
+- Preserve one scheduling authority.
+- Match monitoring to ephemeral lifecycle.
+- Preserve historical configuration rationale.
+- Verify script revision before testing.
+- Self-identifying logs.
+- Pipefail and bounded retention.
+- Preserve original failure status.
+- Use actual protective code with real locks and safe mocks.
+- Account for noexec temporary filesystems.
+- Distinguish interactive interruption from defects.
+- Test actual application failure before designing heartbeat.
+- Verify standalone monitor before optional grouping.
+- Retain active scripts separately from rollback versions.
+- No additional investigation required solely to eliminate accepted limitations.
+
+### 04.08 — Unattended operational acceptance (18 December 2026)
+
+| Event | Observed evidence | Result |
+|---|---|---|
+| Gickup R07 | 01:00:02–01:00:08 GMT; shared lock acquired; four expected repositories processed; LFS fetch reported for each; Gickup duration 4.733 seconds | PASS |
+| Wrapper outcome | Backup exit 0; retention exit 0; UP requested and acknowledged; heartbeat delivery SUCCESS; heartbeat exit 0; configured maximum 45 logs | PASS |
+| Kuma | UP at 01:00:08, matching wrapper log | PASS |
+| Central Docker backup R20 | 02:00:02–02:00:17; 15 seconds; Gickup lock acquired and configuration/repositories copied at 02:00:11; 56 Grafana exports; 45-run/log retention reported; success marker | PASS |
+| Shared Folder Sync | docker_backups result good; 02:10:00–02:12:18; 2m18s; before 03:30 cutoff | PASS |
+| DS1813+ payload | File Station showed dated backup 2026_12_18_02_00_02, success marker, Gickup config and four mirror directories; conf.yml 2.7 KB; no separate secrets/logs directories visible | PASS (presence) |
+| Secondary Git structure | GitHub-Backup-with-Gickup.git showed branches, hooks, info, lfs, objects and refs directories | PASS (directory presence) |
+| Secondary byte comparison, Git integrity and file extraction | Not performed; user declined additional recovery work as disproportionate to the agreed objective | NOT TESTED — accepted limitation |
+
+The 16, 17 and 18 December synchronization durations were 2m12s, 2m03s and 2m18s respectively. No significant performance penalty is evident from these limited observations. R20 reports Kuma restart, not independent application readiness. The 03:30 deadline was met by the sync timestamp; execution of the cutoff automation itself was not independently verified. Primary SafeDirectory recovery remains the demonstrated recovery scenario. No additional production changes or operational tests required. Stage A closed by agreed stopping decision; this does not convert untested scenarios into PASS.
+
+### 04.09 — Uptime Kuma status page and heartbeat rationale
+
+On 17 December the existing standalone Gickup Push monitor was added to the BACKUP & RECOVERY status-page display group, below HOME ASSISTANT and DATABASE. This is a presentation group, not a Group monitor. The existing CSS was retained; the green All Systems Operational banner and revised footer were visually verified. Historical amber/red commissioning bars remain; the displayed availability percentage is not a backup success rate.
+
+Footer distinguishes HA/database service checks every 60 seconds, HA heartbeat every 60 seconds with 180-second tolerance, and Gickup daily at 01:00 with 25-hour tolerance. Legend: green operational, amber pending, red down. Hosting statement identifies DS1522+ and separate UPS protection without implying independence from Gickup itself.
+
+The 90,000-second timeout is 24 hours between daily runs plus one hour of allowance for scheduling or execution delays. It is measured from the last heartbeat, not from midnight. A reported DOWN failure does not wait for this timeout. A missed heartbeat is detected after the tolerance if Kuma is available; actual timeout behavior remains untested. The allowance is not a retry mechanism and does not guarantee completion before the 02:00 central backup. Explain the tradeoff between premature alerts and delayed missing-run detection in the User Guide, including local-time daylight-saving effects where applicable.
+
+### 04.10 — Private repository publication progress
+
+Private GitHub development repository contains the main README R01, engineering record R03, configuration/conf.yml R02, configuration/docker-compose-gickup.yml R02 (neutral UTC example rather than actual timezone), and planned R07 wrapper at scripts/gickup_repository_backup.sh. Wrapper source reviewed; final commit not independently confirmed in the supplied evidence. No credentials or full central production scripts should be published. R04 is prepared for replacement of R03, not yet committed.
+
 
 ## 05 — Monitoring design boundaries
 
@@ -212,7 +262,7 @@ Prometheus scrape success is not proof of backup success. A local Kuma heartbeat
 
 ## 07 — Master task list
 
-Original phase identifiers retained below. Earlier conversational review labels used a different ordering within Phase 02; this register reconciles them to the original task subjects. Checked items indicate completed work or design disposition, not blanket runtime PASS. Partial and deferred items are annotated; original numbering retained. Live conversation step labels may differ. Stage B publication remains deferred.
+Original phase identifiers retained below. Earlier conversational review labels used a different ordering within Phase 02; this register reconciles them to the original task subjects. Checked items indicate completed work or design disposition, not blanket runtime PASS. Partial and deferred items are annotated; original numbering retained. Live conversation step labels may differ. Stage B publication is next; original checkpoints retained.
 
 ### Phase 01 — Scope
 - [x] 01.01 Establish objective.
@@ -253,7 +303,7 @@ Original phase identifiers retained below. Earlier conversational review labels 
 - [x] 04.05 Validate configuration and rollback plan.
 - [x] 04.06 Deploy Gickup.
 - [x] 04.07 Verify initial repository backup.
-- [ ] 04.08 Verify scheduled execution and discovery. — Manual DSM execution passed; unattended pending.
+- [x] 04.08 Verify scheduled execution and discovery. — Manual and unattended DSM execution passed.
 
 ### Phase 05 — Docker backup and restore integration
 - [x] 05.01 Extend backup script R19 to R20.
@@ -263,7 +313,7 @@ Original phase identifiers retained below. Earlier conversational review labels 
 - [x] 05.05 Execute backup; verify existing functionality, status and duration.
 - [x] 05.06 Restore to SafeDirectory.
 - [x] 05.07 Verify restored files and repository data.
-- [ ] 05.08 Verify secondary NAS copy and overnight timing.
+- [x] 05.08 Verify secondary NAS copy and overnight timing. — Presence and timing verified; byte equality not tested.
 
 ### Phase 06 — Monitoring integration
 - [x] 06.01 Verify useful Gickup metrics. — Ephemeral metrics not useful for continuous scraping.
@@ -273,24 +323,24 @@ Original phase identifiers retained below. Earlier conversational review labels 
 - [x] 06.05 Add minimal existing-dashboard presentation only if useful. — Not required; no dashboard change.
 - [ ] 06.06 Test failure and missed-run detection and notification delivery. — Failure/recovery emails passed; missed-run timeout not tested.
 - [ ] 06.07 Verify existing SNMP/MIB monitoring remains intact. — No SNMP/MIB changes; separate post-change test not recorded.
-- [ ] 06.08 Verify Gickup coverage through existing synchronization monitoring.
+- [x] 06.08 Verify Gickup coverage through existing synchronization monitoring. — Sync result good and destination payload presence verified; no new HA changes.
 
 ### Phase 07 — Recovery acceptance
 - [x] 07.01 Define non-destructive local recovery scenario using existing repositories (no temporary remote required).
 - [x] 07.02 Recover repository content.
 - [ ] 07.03 Verify files, branches, tags and commit history. — Primary integrity/file evidence passed; full refs/LFS comparison not tested.
-- [ ] 07.04 Recover from secondary NAS copy.
+- [ ] 07.04 Recover from secondary NAS copy. — NOT TESTED; user declined additional effort; accepted limitation, no further operational test planned.
 - [x] 07.05 Confirm original GitHub repository unchanged. — No remote write operation performed; remote comparison not independently established.
 - [ ] 07.06 Verify reproducible recovery instructions.
-- [ ] 07.07 Approve recovery acceptance evidence.
+- [x] 07.07 Approve recovery acceptance evidence. — Primary recovery accepted; secondary recovery not independently tested; agreed operational stopping point.
 
 ### Phase 08 — Documentation and publication
-- [x] 08.01 Maintain engineering record (R01 initiated). — R03 prepared; GitHub commit pending.
+- [x] 08.01 Maintain engineering record (R01 initiated). — R03 committed; R04 prepared, commit pending.
 - [ ] 08.02 Produce illustrated installation and configuration guide.
 - [ ] 08.03 Document routine operation.
 - [ ] 08.04 Document repository recovery.
 - [ ] 08.05 Update affected Docker documentation.
-- [x] 08.06 Record versions and actual test results. — R03 records current evidence.
+- [x] 08.06 Record versions and actual test results. — R04 records current evidence.
 - [ ] 08.07 Complete publication privacy review.
 - [ ] 08.08 Final acceptance and closure.
 - [ ] 08.09 Develop standalone gickup_backup.sh.
@@ -312,26 +362,25 @@ Original phase identifiers retained below. Earlier conversational review labels 
 | G02 | Infrastructure review acceptance | Pending formal approval |
 | G03 | Technical design approval | Pending |
 | G04 | Docker backup and SafeDirectory recovery | Primary tests passed; R20/R06 accepted |
-| G05 | GitHub repository recovery acceptance | Primary accepted; secondary pending |
+| G05 | GitHub repository recovery acceptance | Primary accepted; secondary recovery not tested, limitation accepted; operational gate closed |
 | G06 | Documentation and closure | Pending |
 
 ## 08 — Documentation standard
 
 Use the existing Uptime Kuma engineering record and illustrated manual as reference. Include revision/date, numbered sections, architecture and sequence diagrams, annotated screenshots, actual commissioning evidence, failure and recovery tests, clear limitations and revision history. The Word manual should include cover, contents, figures, consistent headings and tables, page/revision footer, and precise instructions with expected results and failure actions. Explain unfamiliar concepts for a technically interested 10th-grade reader. Distinguish read-only, operational and potentially disruptive steps.
 
-Public scripts must be independently usable and tested, derived from the production methodology, with no embedded credentials. The public restore example uses SafeDirectory only. No additional permanent production scheduler task is needed for the public example. Document Synology scheduling and optional cron alternative.
+Public scripts must be independently usable and tested, derived from the production methodology, with no embedded credentials. The public restore example uses SafeDirectory only. No additional permanent production scheduler task is needed for the public example. Document Synology scheduling and optional cron alternative. Explain why each important configuration value was selected, consequences of higher/lower values, and when to adapt it. Include the 25-hour heartbeat rationale, how to create a Kuma Push monitor and obtain its URL, create and protect kuma_push_url.txt, configure KUMA_SECRET, test UP/DOWN and email notifications, and replace compromised credentials. Include expected results and sanitised screenshots.
 
 ## 09 — Privacy and limitations
 
 Keep this record private. Use a pseudonymous public identity and sanitise actual internal addresses, webhook identifiers, credentials, personal contact details and screenshots. Do not make a private development repository public without addressing its history; prefer a clean public repository containing approved deliverables. Retain a local copy independent of GitHub.
 
-Shared Folder Sync is a secondary copy, not independent versioned or off-site protection. Retention counts backup runs, not necessarily successful runs. Gickup is deployed and controlled tests passed as recorded above. Storage growth, complete repository coverage, source deletion preservation, full LFS/ref comparison, effective unauthorized ACL access and missing-heartbeat timeout remain unverified. Complete primary NAS outage prevents local Kuma notification; accepted risk. No second Kuma or external service. Earlier configuration reviews are not a substitute for runtime validation. Existing scheduler comments about timing and logging require eventual reconciliation. Separate Synology monitoring publication is deferred.
+Shared Folder Sync is a secondary copy, not independent versioned or off-site protection. Retention counts backup runs, not necessarily successful runs. Gickup is deployed and controlled tests passed as recorded above. Storage growth, complete repository coverage, source deletion preservation, full LFS/ref comparison, effective unauthorized ACL access and missing-heartbeat timeout remain unverified. Complete primary NAS outage prevents local Kuma notification; accepted risk. No second Kuma or external service. Earlier configuration reviews are not a substitute for runtime validation. Existing scheduler comments about timing and logging require eventual reconciliation. Separate Synology monitoring publication is deferred. Secondary NAS byte equality, Git integrity and file recovery were not independently tested; accepted at the operational stopping point. Screenshots containing actual internal addresses must be sanitised before publication.
 
 ## 10 — Next action
 
-Complete private GitHub documentation and configuration commits (README R01 completed; engineering record R03, configuration R02, Compose excerpt R02 and wrapper R07 next). Do not publish credentials or full central production scripts. No further production code changes planned.
+Commit R04 to the private repository, then update the main README to R02 to reflect operational acceptance and limitations. Confirm R07 wrapper commit if necessary. Add a sanitised Uptime Kuma status-page screenshot where useful; do not expose internal addresses or credentials. Prepare standalone backup/recovery examples and illustrated installation and User Guide, then conduct publication privacy review and obtain public-release approval. Retain original master checkpoint identifiers. Formal G01–G03 approvals are not independently established; reconcile without repeating completed reviews. Container Manager update-indicator investigation remains deferred; no image pin changes. No further production changes or NAS tests planned.
 
-On 18 December verify unattended 01:00 R07 execution and Kuma UP, 02:00 R20 backup, 02:10 secondary sync before 03:30, and actual secondary Gickup payload and recovery. Record evidence before final Stage A acceptance. Formal G01–G03 gate approvals are not independently established in this record; reconcile without repeating completed reviews. Stage B standalone scripts, privacy review and illustrated manual deferred. Container Manager update-indicator investigation deferred; no image pin changes.
 
 ## 11 — Revision history
 
@@ -340,3 +389,4 @@ On 18 December verify unattended 01:00 R07 execution and Kuma UP, 02:00 R20 back
 | R01 | 2026-12-16 | Initial consolidated private engineering baseline, operational evidence, decision register and expanded task list. |
 | R02 | 2026-12-16 | Consolidate subsequent decisions, reconcile duplicate identifiers, adopt engineering baseline, clarify recovery and monitoring scope, record commissioning criteria and unresolved verification. Draft for review; no implementation or runtime PASS claims. |
 | R03 | 2026-12-17 | Record installed configuration and pinned image, R07/R20/R06 acceptance, actual commissioning evidence, monitoring decisions, limitations and pending unattended/secondary verification; preserve original identifiers. |
+| R04 | 2026-12-18 | Record unattended execution, secondary payload presence, accepted recovery limitation, operational closure, status-page changes, heartbeat rationale, private publication progress and bullet-format engineering lessons; retain historical identifiers and untested statuses. |
