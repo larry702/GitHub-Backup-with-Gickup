@@ -1,8 +1,8 @@
 # GitHub Backup with Gickup
 
-**Revision:** R03  
+**Revision:** R04  
 **Revision date:** 18 December 2026  
-**Project status:** Operational commissioning complete — documentation and publication in progress  
+**Project status:** Operational commissioning complete — final publication review in progress  
 **Repository visibility:** Private — engineering development
 
 ## Overview
@@ -12,6 +12,12 @@ This project provides a practical, low-maintenance solution for backing up GitHu
 The objective is to maintain locally recoverable copies of GitHub repositories, including their available Git history, branches and tags, without introducing unnecessary infrastructure, recurring costs or administrative complexity.
 
 The solution supports an existing Docker backup and recovery environment or a standalone Gickup-only installation. Home Assistant is not required to run Gickup.
+
+## Start Here — Illustrated User Guide
+
+**[Gickup Installation and User Guide P01 (PDF)](documentation/Gickup_Installation_User_Guide_P01.pdf)**
+
+The 24-page illustrated guide explains installation, GitHub authentication, Docker configuration, scheduling, monitoring, backup, recovery and troubleshooting. It is written for readers with limited GitHub and Docker experience. Start with the guide before installing the scripts.
 
 ## Design Objectives
 
@@ -107,7 +113,7 @@ Generate the token and copy the secret value when GitHub displays it. Save only 
 
 Never paste the token into the published YAML, scripts, screenshots or GitHub commits. If exposed, revoke it and create a replacement. Keep credentials in a separate secure recovery location because the backup payload deliberately excludes them. After renewal, verify that Gickup can still discover and retrieve the intended repositories. An HTTP 401 error can indicate an invalid or expired credential.
 
-See [GitHub's official PAT documentation](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) for account-specific restrictions and current instructions. The illustrated User Guide will expand this procedure.
+See [GitHub's official PAT documentation](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) for account-specific restrictions and current instructions. The [Gickup Installation and User Guide P01 (PDF)](documentation/Gickup_Installation_User_Guide_P01.pdf) explains this procedure in more detail.
 
 ## Operational Schedule
 
@@ -193,7 +199,7 @@ The standalone backup uses `rsync -a` without filename exclusions within configu
 
 The standalone backup retains 45 backup runs and 45 local backup logs. Inspect its summary and success/failure markers before selecting a recovery source. The local backup does not send a heartbeat to the repository retrieval monitor.
 
-The restore script lists eligible backups and copies the selected payload into `/volume1/docker_restore_review/<backup_timestamp>_<restore_timestamp>/gickup/`. This isolated SafeDirectory is for inspection and file extraction, not automatic production replacement. Restore directories are not automatically deleted. Git mirrors are bare repositories: use Git to inspect or extract a file rather than expecting a normal working folder. Detailed recovery commands will be provided in the User Guide.
+The restore script lists eligible backups and copies the selected payload into `/volume1/docker_restore_review/<backup_timestamp>_<restore_timestamp>/gickup/`. This isolated SafeDirectory is for inspection and file extraction, not automatic production replacement. Restore directories are not automatically deleted. Git mirrors are bare repositories: use Git to inspect or extract a file rather than expecting a normal working folder. Detailed recovery instructions are provided in the [Gickup Installation and User Guide P01 (PDF)](documentation/Gickup_Installation_User_Guide_P01.pdf).
 
 ## Implementation Status
 
@@ -215,7 +221,7 @@ The restore script lists eligible backups and copies the selected payload into `
 | Published wrapper R08 | Documentation-only revision; syntax and executable-line comparison passed; DSM run not tested |
 | Standalone backup R03 | Isolated Linux tests on original logic; syntax and revision comparison passed; DSM not tested |
 | Standalone restore R03 | Isolated Linux recovery tests on original logic; syntax and revision comparison passed; DSM not tested |
-| Illustrated User Guide | Planned |
+| Illustrated User Guide P01 | Approved review copy; PDF uploaded; final privacy review pending |
 | Public release | Pending |
 
 Operational commissioning was completed on 18 December 2026, with the documented testing limitations accepted.
@@ -231,11 +237,12 @@ Operational commissioning was completed on 18 December 2026, with the documented
 
 ## Documentation
 
-[Engineering Documentation](documentation/GitHub_Repository_Backup_Recovery_Gickup.md)
+| Document | Purpose |
+|---|---|
+| [Gickup Installation and User Guide P01 (PDF)](documentation/Gickup_Installation_User_Guide_P01.pdf) | Beginner-friendly illustrated installation, operation, maintenance and recovery instructions. |
+| [Engineering Development Record R05](documentation/GitHub_Repository_Backup_Recovery_Gickup.md) | Design decisions, implementation evidence, commissioning results, limitations and master task register. Private review record pending publication clearance. |
 
-The private engineering record contains design decisions, implementation evidence, commissioning results, limitations and the master task list.
-
-The standalone backup and recovery examples are supplied. The illustrated installation and User Guide remains a planned deliverable. It will explain both installation approaches, GitHub PAT creation, DSM scheduling, directory preparation, logging, verification and SafeDirectory recovery. The guide will explain credential creation, including obtaining the Uptime Kuma Push URL, storing it in the restricted secret file referenced by `KUMA_SECRET`, and the rationale for monitoring settings.
+The User Guide is the recommended starting point. The engineering record provides supporting technical evidence and is not required reading before installation. P01 identifies the initial illustrated review copy; script revision identifiers remain separate.
 
 ## Security and Privacy
 
@@ -254,7 +261,6 @@ The standalone backup and recovery examples are supplied. The illustrated instal
 - Secondary synchronization is not independent versioned or off-site protection.
 - Retention counts backup runs, not necessarily successful runs.
 - Complete remote reference and LFS coverage, source deletion preservation and missing-heartbeat timeout behaviour have not been independently verified.
-
 - Standalone scripts have not been commissioned on native DSM; Docker-state checks in isolated testing used simulated responses.
 - R08 preserves R07 operational logic but has not been run on the production NAS.
 - The standalone backup root requires separate replication arrangements if secondary protection is desired.
@@ -271,3 +277,4 @@ Reuse existing infrastructure wherever practical. Keep the solution simple, main
 | R01 | 17 December 2026 | Initial private README following implementation and controlled commissioning. |
 | R02 | 18 December 2026 | Record successful unattended operation, secondary NAS payload verification and operational commissioning closure. Document monitoring tolerance and status page improvements. |
 | R03 | 18 December 2026 | Document integrated and standalone installation approaches, published script revisions, GitHub PAT creation, DSM scheduling, directory layout, logging, recovery and status-page screenshot. Distinguish isolated tests from native DSM commissioning. |
+| R04 | 18 December 2026 | Add the approved P01 PDF User Guide and update documentation navigation and publication status. Retain commissioning evidence and testing limitations. |
